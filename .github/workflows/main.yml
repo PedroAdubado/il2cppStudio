@@ -1,29 +1,35 @@
-name: Gerar APK
+name: Gerar APK Il2CppStudio
 
 on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-android:
     runs-on: ubuntu-latest
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
 
-      - name: Configurar Java
+      - name: Configurar Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
-      - name: Dar permissão ao Gradle
-        run: chmod +x gradlew
+      - name: Configurar .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+          dotnet-quality: 'preview'
 
-      - name: Compilar APK
-        run: ./gradlew assembleDebug
+      - name: Instalar suporte Android para .NET
+        run: dotnet workload install android
+
+      - name: Compilar APK Android
+        run: dotnet publish src/Il2CppStudio.Android/Il2CppStudio.Android.csproj -c Release -r android-arm64 -o dist/android
 
       - name: Salvar APK para download
         uses: actions/upload-artifact@v4
         with:
-          name: meu-aplicativo
-          path: app/build/outputs/apk/debug/*.apk
+          name: Il2CppStudio-Android
+          path: dist/android/*-Signed.apk
